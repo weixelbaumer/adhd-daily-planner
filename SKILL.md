@@ -1,6 +1,6 @@
 ---
 name: adhd-daily-planner
-version: 1.1.1+hermes.1
+version: 1.1.1+hermes.2
 description: "Use when planning/reviewing the day. ADHD BuJo planner."
 homepage: https://github.com/weixelbaumer/adhd-daily-planner
 author: "Jan Kutschera / ADHD-founder.com (original); Stefan Weixelbaumer (Hermes port)"
@@ -48,7 +48,7 @@ This fork runs on [Hermes Agent](https://hermes-agent.nousresearch.com). Where t
 
 - **Invoke:** `/adhd-daily-planner plan`. Hermes registers the skill name as the slash command, so every `/adhd-planner <cmd>` below means `/adhd-daily-planner <cmd>` and every `/body-doubling <cmd>` means `/adhd-body-doubling <cmd>`. Plain language works too.
 - **Language & tone:** the user's language; short; no shaming.
-- **Storage:** `$ADHD_PLANNER_DIR`, default `~/.hermes/data/adhd-daily-planner/`, with `daily/YYYY-MM-DD.md`, `monthly/YYYY-MM.md`, `collections/<name>.md`. Daily files follow `templates/daily.md`. Get today's date from `date +%F`, never guess it.
+- **Storage:** `$ADHD_PLANNER_DIR`, default `~/.hermes/data/adhd-daily-planner/` (on Windows: `%USERPROFILE%\.hermes\data\adhd-daily-planner`), with `daily/YYYY-MM-DD.md`, `monthly/YYYY-MM.md`, `collections/<name>.md`. Daily files follow `templates/daily.md`. Get today's date from the runtime, never guess it: `date +%F` on Unix shells, PowerShell `Get-Date -Format yyyy-MM-dd`, or `datetime.date.today()` in Python.
 - **Plan-state truthfulness:** Distinguish plan content the user supplied or built in another skill/session from a persisted daily file. If the user says the plan exists but today's default-path file is absent, acknowledge the plan content and say separately whether it is saved there; do not claim "no plan" or re-ask answered questions based only on that missing file. During active body doubling, preserve its chosen task and first/smallest step, and return to the same session after planner work.
 - **Never overwrite a daily file** — merge into it (it may already hold logged or carried-over tasks). `plan.sh plan` overwrites; the agent must not.
 - **Task states** (checkbox): `- [ ]` open · `- [x]` done · `- [>] task (→ date)` migrated · `- [<] task (→ date)` scheduled · `- [~] ~~task~~` dropped. Only `- [ ]` is open, so nothing gets carried twice.
@@ -60,7 +60,7 @@ This fork runs on [Hermes Agent](https://hermes-agent.nousresearch.com). Where t
   - `migrate`: the same decisions for every earlier daily file that still has `- [ ]` lines (find them with grep; gaps between days are normal); target = today. Point out tasks that migrated 3+ times (`references/migration.md`).
   - `monthly`: `monthly/YYYY-MM.md` from `templates/monthly.md`.
 - **Body doubling:** once the ONE thing is set, offer `/adhd-body-doubling start 25` or `50` (that skill schedules real check-ins).
-- **`scripts/plan.sh`** is for the user's own terminal (interactive prompts), not for the agent; it uses the same storage directory.
+- **`scripts/plan.sh`** is for the user's own terminal (interactive prompts), not for the agent; it uses the same storage directory. It needs bash (macOS/Linux default, Git Bash/WSL on Windows). **`scripts/plan.py`** is the cross-platform equivalent — same commands, same prompts, same file formats — running on plain Python 3.8+ in any shell, including Windows cmd/PowerShell.
 
 ---
 

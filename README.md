@@ -1,7 +1,7 @@
 # ADHD Daily Planner 📝🧠 — Hermes Agent port
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.1.1%2Bhermes.1-green)]()
+[![Version](https://img.shields.io/badge/version-1.1.1%2Bhermes.2-green)]()
 
 > **Fork notice:** This is a fork of [jankutschera/adhd-daily-planner](https://github.com/jankutschera/adhd-daily-planner) by Jan Kutschera ([ADHD-founder.com](https://adhd-founder.com)), MIT-licensed. The planning method, texts and templates are his work. This fork removes the OpenClaw coupling and adapts the skill for [Hermes Agent](https://hermes-agent.nousresearch.com) — see [Changes in this fork](#changes-in-this-fork).
 
@@ -16,6 +16,7 @@
 - **Hermes runtime rules** (SKILL.md): daily files are merged, never overwritten; explicit task states (`[ ]` `[x]` `[>]` `[<]` `[~]`) so nothing is carried over twice; migration across skipped days; hand-off to body doubling.
 - **Bug fixes in `scripts/plan.sh`:** `today` always crashed; `log`/`done` without a task died with "unbound variable".
 - **LICENSE file added:** the original declares MIT (SKILL.md, README) but ships no license file; this fork adds the standard MIT text with the original copyright holder.
+- **Windows support (1.1.1+hermes.2):** `scripts/plan.py` added — a cross-platform port of `plan.sh` (Python 3.8+ standard library only, runs in cmd/PowerShell/Git Bash, UTF-8 console handling for Windows, locale-independent date labels, no crash on empty input). Storage and date assumptions documented; see [Windows](#windows).
 
 ## Install (Hermes Agent)
 
@@ -36,8 +37,37 @@ Plain language works too ("plan my day").
 
 Or run standalone:
 ```bash
-chmod +x scripts/plan.sh
-./scripts/plan.sh plan
+python scripts/plan.py plan      # cross-platform: macOS, Linux, Windows (any shell)
+./scripts/plan.sh plan           # bash variant: macOS/Linux default; Git Bash/WSL on Windows
+```
+
+## Windows
+
+The skill runs unchanged on a Windows machine (e.g. the Hermes Desktop PC) — nothing in it is Mac-only:
+
+| Component | Windows status |
+|-----------|----------------|
+| Skill flow via the Hermes agent (slash commands, plain language) | ✅ works — the agent does the file operations itself |
+| `scripts/plan.py` (Python 3.8+, standard library only) | ✅ works in any shell: cmd, PowerShell, Git Bash |
+| `scripts/plan.sh` | ⚠️ needs a POSIX shell — Git Bash or WSL; not runnable from plain cmd/PowerShell |
+
+Notes:
+
+- Storage default on Windows: `%USERPROFILE%\.hermes\data\adhd-daily-planner` (override: `ADHD_PLANNER_DIR`; `HERMES_HOME` honored, same as `plan.sh`).
+- Day/month names in `plan.py` output are fixed English and locale-independent; `plan.sh` takes them from the system locale (a German system prints German day names).
+- `plan.py` switches the Windows console to UTF-8 on start so the emoji output does not garble (Windows Terminal recommended either way).
+- There are no macOS-specific integrations (no osascript/clipboard/LaunchAgents) — no feature is silently skipped on Windows.
+
+Verify with one real run (PowerShell, throwaway storage dir):
+
+```powershell
+git clone https://github.com/weixelbaumer/adhd-daily-planner.git
+cd adhd-daily-planner
+$env:ADHD_PLANNER_DIR = "$env:TEMP\adhd-planner-test"
+python scripts\plan.py log "Windows-Test"
+python scripts\plan.py done "Windows-Test"
+python scripts\plan.py today     # expect: ✅ Marked complete + Progress line counting it
+python scripts\plan.py plan      # optional: full interactive morning flow
 ```
 
 ## How It Works

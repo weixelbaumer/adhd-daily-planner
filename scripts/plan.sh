@@ -2,6 +2,10 @@
 set -euo pipefail
 # ADHD Daily Planner v1.0
 # Bullet Journal style planning for ADHD brains
+#
+# Needs a POSIX shell (bash): macOS/Linux default; on Windows run it from
+# Git Bash or WSL — or use scripts/plan.py, which runs in any shell with
+# plain Python 3 and writes the same files.
 
 PLANNER_DIR="${ADHD_PLANNER_DIR:-${HERMES_HOME:-${HOME}/.hermes}/data/adhd-daily-planner}"
 DAILY_DIR="$PLANNER_DIR/daily"
